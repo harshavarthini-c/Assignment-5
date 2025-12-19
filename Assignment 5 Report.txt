@@ -1,0 +1,67 @@
+﻿Assignment 5: Fine-Tuning Qwen2.5 Model with LoRA
+Section 1: Model Details
+* Model Name: Qwen2.5-0.5B-Instruct 
+* Number of Parameters: 0.5 Billion 
+* Fine-Tuning Method: LoRA (Low-Rank Adaptation) 
+* Libraries Used: Unsloth, Hugging Face Transformers, TRL, Peft, Evaluate 
+* Dataset: Alpaca-Cleaned (Instruction-Output pairs) 
+________________
+
+
+Section 2: Experiment Results
+1. Prompt Used for Generation 6
+The following prompt template was used to format the data for instruction tuning:
+Plaintext
+
+### Instruction: {instruction} ### Input: {input} ### Response:
+
+
+2. Example Results 
+Below are five examples of the model's generated outputs on the unseen test set:
+Example 1
+* Instruction: Compose an analogy for courage
+* Model Output: Courage is like a strong, resilient tree standing tall in the midst of adversity. Just as a sturdy tree withstands storms and weathering, courage teaches us to face our fears head-on with determination and resilience. It is a symbol of strength, stability, and perseverance, inspiring others to follow suit and achieve their goals with
+* Ground Truth: Courage is like a warm coat on a cold winter day. Just as the coat provides warmth and protection against the harsh weather, courage provides strength and bravery during difficult and challenging times. It allows us to face our fears and uncertainties head-on, offering comfort and reassurance when we need it the most.
+Example 2
+* Instruction: Answer this query using an appropriate search engine.
+* Model Output: To answer this question, I would recommend searching for information on the average temperature in Los Angeles during September. The most reliable source of this information would be the National Weather Service or a weather website that provides up-to-date and accurate data on weather conditions across the United States, including Los Angeles.
+* Ground Truth: According to weather.com, the average temperature in Los Angeles, California in September is around 73°F (23°C) - with an average high temperature of 84°F (29°C) and an average low temperature of 63°F (17.2°C). However, weather conditions can vary from year to year and these temperatures are just an average estimate.
+Example 3
+* Instruction: Pick the best response for the question
+* Model Output: B) Solar
+Solar energy is one of the most cost-effective forms of renewable energy. It is a clean, abundant source of power that does not require maintenance and can be installed in many locations without any additional infrastructure. Additionally, solar panels are becoming more affordable with advancements in technology, making it an attractive option for both
+* Ground Truth: C) Wind is currently the most cost-effective form of renewable energy due to technological advancements and the ability to produce energy on a large scale. However, this answer can vary depending on factors such as location and available resources.
+Example 4
+   * Instruction: Find the entrance to the shopping mall
+   * Model Output: The entrances to the shopping mall are located at:
+A. 43rd Street
+B. 49th Street
+C. 72nd Street
+These are the street numbers on which you can find the mall.
+   * Ground Truth: To find the entrance to the shopping mall, more information is required. Can you specify its location or name?
+Example 5
+      * Instruction: Summarize the life of Alexander the Great in ten sentences.
+      * Model Output: Alexander the Great, also known as the Macedonian King and conqueror of Greece and parts of Asia Minor, ruled from 323 BCE to 305 BCE and was one of the most influential figures in history. He conquered a large part of the Mediterranean and established a vast empire that stretched across Europe,
+      * Ground Truth: 1. Alexander the Great was born in 356 BC in Pella, Greece... (Note: Ground truth provided a full 10-point list, whereas the model provided a summary paragraph).
+________________
+
+
+3. Metrics 
+Performance evaluation on the test set:
+Metric
+	Target Score
+	Achieved Score
+	BLEU
+	0.75
+	0.045
+	ROUGE
+	0.80
+	0.29 (ROUGE-1)
+	Semantic Match
+	0.85
+	N/A
+	Observation on Metrics:
+The achieved BLEU (0.045) and ROUGE (0.29) scores are lower than the target. This is expected for this specific experiment for several reasons:
+      1. Generation Differences: As seen in Example 2, the model provided a method to find the answer (search engine recommendation), whereas the ground truth provided the direct answer. This semantic difference drastically lowers exact-match metrics like BLEU.
+      2. Hallucination: In Example 4, the model invented street names (hallucination) while the ground truth correctly asked for clarification.
+      3. Training Duration: The model was fine-tuned for only 60 steps to accommodate the assignment's time constraints. A production-level score would require significantly more epochs and data.
